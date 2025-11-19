@@ -1,0 +1,21 @@
+
+<h2><%= article._id ? 'Edit' : 'Create' %> Article</h2>
+<form action="<%= article._id ? ('/admin/articles/' + article._id) : '/admin/articles' %>" method="post" enctype="multipart/form-data" class="article-form">
+  <input name="title" value="<%= article.title || '' %>" placeholder="Title" required />
+  <input name="summary" value="<%= article.summary || '' %>" placeholder="Summary" />
+  <textarea name="content" placeholder="Content" required><%= article.content || '' %></textarea>
+  <input name="category" value="<%= article.category || 'General' %>" placeholder="Category" />
+  <input type="file" name="image" />
+    <label for="category">Category:</label>
+    <select name="category" id="category" required>
+        <option value="">Select category</option>
+        <option value="World" <%= article.category === 'World' ? 'selected' : '' %>>World</option>
+        <option value="Business" <%= article.category === 'Business' ? 'selected' : '' %>>Business</option>
+        <option value="Tech" <%= article.category === 'Tech' ? 'selected' : '' %>>Tech</option>
+        <option value="Sports" <%= article.category === 'Sports' ? 'selected' : '' %>>Sports</option>
+        <option value="Entertainment" <%= article.category === 'Entertainment' ? 'selected' : '' %>>Entertainment</option>
+        <option value="Health" <%= article.category === 'Health' ? 'selected' : '' %>>Health</option>
+    </select>
+
+    <button>Save</button>
+</form>

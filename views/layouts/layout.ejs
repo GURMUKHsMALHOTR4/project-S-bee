@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sentinova - <%= title || 'Your Daily News' %></title>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        .live-notice {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #1f1f1f;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            box-shadow: 0 0 14px #00e676;
+            z-index: 99999;
+            animation: pop 0.4s ease-out;
+        }
+        @keyframes pop {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .heat-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            padding: 12px;
+            background: #222;
+            color: #fff;
+            border-radius: 10px;
+            min-width: 180px;
+            box-shadow: 0 0 10px rgba(0,255,150,0.4);
+            z-index: 9999;
+        }
+        .heat-meter {
+            width: 100%;
+            height: 8px;
+            background: #444;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .heat-fill {
+            height: 100%;
+            background: #00e676;
+            width: 60%;
+            transition: width 0.4s ease;
+        }
+    </style>
+</head>
+
+<body class="theme-light">
+
+<!-- HEADER -->
+<%- include('../partials/header') %>
+
+<!-- MAIN CONTENT -->
+<main class="container fade-in">
+    <%- body %>
+</main>
+
+<!-- FOOTER -->
+<%- include('../partials/footer') %>
+
+<!-- SOCKET.IO -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+
+    // --------------------------------------------------------
+    // 🔔 Browser Notification Permission
+    // --------------------------------------------------------
+    if (Notification.permission !== "granted") {
+        Notification.requestPermission();
+    }
+
+    // --------------------------------------------------------
+    // 📰 REAL-TIME NEW ARTICLE UPDATE
+    // --------------------------------------------------------
+    socket.on("new-article", (article) => {
+        console.log("🆕 New Article:", article.title);
+
+        // in-page popup
+        const alert = document.createElement("div");
+        alert.className = "live-notice";
+        alert.innerHTML = `
+                📰 <strong>New:</strong>
+                <a href="/articles/${article.slug}" style="color:#00e676" target="_blank">
+                    ${article.title}
+                </a>
+            `;
+
+        document.body.prepend(alert);
+        setTimeout(() => alert.remove(), 6000);
+
+        // System Notification
+        if (Notification.permission === "granted") {
+            new Notification("📰 Sentinova Update", {
+                body: article.title,
+                icon: article.image || "/icons/news.png"
+            });
+        }
+    });
+
+    // --------------------------------------------------------
+    // 🔥 HEAT INDEX (LIVE)
+    // --------------------------------------------------------
+    const heatBar = document.createElement("div");
+    heatBar.className = "heat-bar";
+    heatBar.innerHTML = `
+            <div class="heat-label">🔥 Heat Index</div>
+            <div class="heat-value">60%</div>
+            <div class="heat-meter"><div class="heat-fill"></div></div>
+        `;
+    document.body.appendChild(heatBar);
+
+    socket.on("news-heat", (data) => {
+        document.querySelector(".heat-value").innerText = data.value + "%";
+        document.querySelector(".heat-fill").style.width = data.value + "%";
+    });
+</script>
+
+</body>
+</html>

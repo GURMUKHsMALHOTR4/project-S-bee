@@ -1,0 +1,24 @@
+
+<h2>Admin Dashboard</h2>
+<p><a href="/admin/articles/new">Create new article</a></p>
+<table class="admin-table">
+  <thead><tr><th>Title</th><th>Author</th><th>Actions</th></tr></thead>
+    <tbody>
+    <% articles.forEach(a => { %>
+        <tr>
+            <td><%= a.title %></td>
+            <td><%= a.category %></td>
+            <td><%= new Date(a.createdAt).toLocaleString() %></td>
+
+            <td>
+                <a href="/admin/articles/<%= a.id %>/edit">Edit</a>
+
+                <form style="display:inline" method="post" action="/admin/articles/<%= a.id %>/delete">
+                    <button>Delete</button>
+                </form>
+            </td>
+        </tr>
+    <% }) %>
+    </tbody>
+
+</table>

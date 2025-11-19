@@ -1,0 +1,32 @@
+
+
+<div class="auth-wrapper">
+    <form class="auth-card" action="/auth/login" method="POST">
+        <h2>Welcome back</h2>
+        <p class="auth-subtitle">Please enter your details</p>
+
+        <div class="auth-field">
+            <input type="email" name="email" placeholder="Email address" required />
+        </div>
+
+        <div class="auth-field">
+            <input type="password" name="password" placeholder="Password" required />
+        </div>
+
+        <div class="auth-options">
+            <label><input type="checkbox" /> Remember me</label>
+            <a href="#">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="auth-btn primary">Sign in</button>
+
+        <button type="button" class="auth-btn google">
+            <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" />
+            Sign in with Google
+        </button>
+
+        <div class="auth-footer">
+            Don’t have an account? <a href="/auth/register">Sign up</a>
+        </div>
+    </form>
+</div>

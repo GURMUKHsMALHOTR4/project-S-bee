@@ -1,0 +1,53 @@
+
+<section class="article-hero">
+    <img src="<%= article.image || 'https://source.unsplash.com/1200x600/?news,media' %>" alt="<%= article.title %>">
+    <div class="overlay"></div>
+    <div class="hero-text">
+        <h1><%= article.title %></h1>
+        <div class="meta">
+            <span>By <%= article.author || 'Sentinova Staff' %></span> —
+            <span><%= new Date(article.publishedAt).toLocaleString() %></span>
+        </div>
+    </div>
+</section>
+
+<section class="article-body">
+    <div class="container">
+
+        <article>
+            <p>
+                <%= article.content && article.content.length > 20
+                        ? article.content
+                        : (article.summary || 'Full content unavailable.') %>
+            </p>
+
+            <% if (article.source_url) { %>
+                <p class="source-link">
+                    <a href="<%= article.source_url %>" target="_blank" rel="noopener noreferrer">
+                        🔗 Read full article on <%= article.author || 'source' %> →
+                    </a>
+                </p>
+            <% } %>
+        </article>
+
+
+        <div class="divider"></div>
+
+        <div class="suggested">
+            <h3>📰 You might also like</h3>
+            <div class="suggested-grid">
+                <% if (relatedArticles && relatedArticles.length) { %>
+                    <% relatedArticles.forEach(r => { %>
+                        <div class="suggested-card">
+                            <img src="<%= r.image && r.image.startsWith('http') ? r.image : 'https://source.unsplash.com/400x250/?' + (r.category || 'news') %>" alt="<%= r.title %>">
+                            <a href="/articles/<%= r.slug %>"><%= r.title %></a>
+                            <small><%= r.category %></small>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <p>No related articles available.</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</section>

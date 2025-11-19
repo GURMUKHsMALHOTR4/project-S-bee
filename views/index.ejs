@@ -1,0 +1,216 @@
+<%
+// index.ejs — Sentinova Homepage
+%>
+
+<div class="homepage">
+
+    <!-- ========================== -->
+    <!-- 🔥 CATEGORY SELECTOR -->
+    <!-- ========================== -->
+    <div class="category-bar">
+        <a href="/?category=All" class="<%= queryCategory === 'All' || !queryCategory ? 'active' : '' %>">All</a>
+        <a href="/?category=World" class="<%= queryCategory === 'World' ? 'active' : '' %>">World</a>
+        <a href="/?category=Business" class="<%= queryCategory === 'Business' ? 'active' : '' %>">Business</a>
+        <a href="/?category=Sports" class="<%= queryCategory === 'Sports' ? 'active' : '' %>">Sports</a>
+        <a href="/?category=Tech" class="<%= queryCategory === 'Tech' ? 'active' : '' %>">Tech</a>
+        <a href="/?category=Entertainment" class="<%= queryCategory === 'Entertainment' ? 'active' : '' %>">Entertainment</a>
+        <a href="/?category=Health" class="<%= queryCategory === 'Health' ? 'active' : '' %>">Health</a>
+    </div>
+
+    <h1 class="page-title">📰 Latest News</h1>
+
+    <!-- ========================== -->
+    <!-- 📌 NEWS CONTAINER -->
+    <!-- ========================== -->
+    <div id="news-list" class="news-grid">
+
+        <% if (articles.length === 0) { %>
+            <p>No articles found. Please check again later.</p>
+        <% } %>
+
+        <% articles.forEach(a => { %>
+            <div class="news-card">
+                <img src="<%= a.image || 'https://source.unsplash.com/400x250/?news' %>" class="news-img">
+
+                <h3 class="news-title"><%= a.title %></h3>
+
+                <% if (a.summary) { %>
+                    <p class="news-summary"><%= a.summary.substring(0, 120) %>...</p>
+                <% } %>
+
+                <a href="/articles/<%= a.slug %>" class="news-link">Read more →</a>
+
+                <div class="news-meta">
+                    <span><%= a.category %></span>
+                    <span><%= new Date(a.publishedAt).toLocaleString() %></span>
+                </div>
+            </div>
+        <% }) %>
+
+    </div>
+</div>
+
+<!-- ========================== -->
+<!-- 🔥 SOCKET.IO LIVE UPDATES -->
+<!-- ========================== -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+
+    // Request notification permission
+    if (Notification.permission !== "granted") {
+        Notification.requestPermission();
+    }
+
+    socket.on("new-article", (data) => {
+        console.log("🔥 LIVE UPDATE RECEIVED:", data);
+
+        const container = document.getElementById("news-list");
+
+        // Create new DOM card
+        const card = document.createElement("div");
+        card.className = "news-card live-pop";
+
+        card.innerHTML = `
+            <img src="${data.image || 'https://source.unsplash.com/400x250/?news'}" class="news-img">
+            <h3 class="news-title">${data.title}</h3>
+            <a href="/articles/${data.slug}" class="news-link">Read more →</a>
+            <div class="news-meta">
+                <span>${data.category || 'General'}</span>
+                <span>Just now</span>
+            </div>
+        `;
+
+        // Insert new card at top
+        container.prepend(card);
+
+        // Remove older cards (keep max 30)
+        const cards = container.querySelectorAll(".news-card");
+        if (cards.length > 30) {
+            cards[cards.length - 1].remove();
+        }
+
+        // Popup notification
+        const alert = document.createElement("div");
+        alert.className = "live-notice";
+        alert.innerHTML = `
+            📰 <strong>New:</strong>
+            <a href="/articles/${data.slug}" style="color:#00e676">${data.title}</a>
+        `;
+        document.body.appendChild(alert);
+        setTimeout(() => alert.remove(), 6000);
+
+        // System Notification
+        if (Notification.permission === "granted") {
+            new Notification("📰 Sentinova Update", {
+                body: data.title,
+                icon: data.image || "/icons/news.png"
+            });
+        }
+    });
+</script>
+
+<!-- ========================== -->
+<!-- 💅 HOMEPAGE CSS -->
+<!-- ========================== -->
+<style>
+    .homepage {
+        padding: 20px 0;
+    }
+
+    .category-bar {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .category-bar a {
+        padding: 8px 16px;
+        background: #222;
+        color: white;
+        border-radius: 20px;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+    .category-bar a.active {
+        background: #00e676;
+        color: #000;
+        font-weight: bold;
+    }
+
+    .category-bar a:hover {
+        background: #00e676;
+        color: #000;
+    }
+
+    .page-title {
+        margin-bottom: 20px;
+        font-size: 1.8rem;
+        color: white;
+    }
+
+    .news-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+    }
+
+    .news-card {
+        background: #181818;
+        padding: 15px;
+        border-radius: 12px;
+        transition: 0.3s;
+        border: 1px solid #333;
+    }
+
+    .news-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 0 10px #00e676;
+    }
+
+    .news-img {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+    .news-title {
+        margin-top: 10px;
+        font-size: 1.2rem;
+        color: white;
+        font-weight: 600;
+    }
+
+    .news-summary {
+        color: #bbb;
+        margin: 10px 0;
+        font-size: 0.9rem;
+    }
+
+    .news-link {
+        color: #00e676;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .news-meta {
+        margin-top: 10px;
+        font-size: 0.8rem;
+        color: #888;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    /* Live Animation */
+    .live-pop {
+        animation: pop 0.4s ease-out;
+    }
+
+    @keyframes pop {
+        from { transform: scale(0.95); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+</style>
